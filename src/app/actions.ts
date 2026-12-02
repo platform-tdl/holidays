@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { DayTypeKey } from "@/lib/constants";
 import { getCurrentMember } from "@/lib/queries";
+import { isPastDay } from "@/lib/dates";
 
 async function logActivity(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -143,8 +144,8 @@ export async function deleteDayEntryAction(entryId: string) {
 
   if (!entry) throw new Error("Entrada no encontrada");
 
-  if (isPastMonth(entry.date) && !actor.is_admin) {
-    throw new Error("No se pueden eliminar días de meses pasados");
+  if (isPastDay(entry.date) && !actor.is_admin) {
+    throw new Error("No se pueden eliminar días que ya han pasado");
   }
 
   const { error } = await supabase

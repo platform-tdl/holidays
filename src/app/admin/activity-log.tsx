@@ -2,6 +2,7 @@
 
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
+import { DAY_TYPES, DayTypeKey } from "@/lib/constants";
 
 interface LogEntry {
   id: string;
@@ -22,9 +23,8 @@ const ACTION_LABELS: Record<string, { label: string; color: string }> = {
 function formatDetails(action: string, details: Record<string, unknown>): string {
   switch (action) {
     case "add_day":
-      return `${details.date} — ${details.day_type}${details.note ? ` (${details.note})` : ""}`;
     case "delete_day":
-      return `${details.date} — ${details.day_type}`;
+      return details.note ? String(details.note) : "—";
     case "update_compensatory":
       return `${details.year}: ${details.old_value} → ${details.new_value} días`;
     case "carryover":
@@ -32,6 +32,23 @@ function formatDetails(action: string, details: Record<string, unknown>): string
     default:
       return JSON.stringify(details);
   }
+}
+
+function AffectedDay({ action, details }: { action: string; details: Record<string, unknown> }) {
+  if ((action !== "add_day" && action !== "delete_day") || typeof details.date !== "string") {
+    return <span className="text-slate-400">—</span>;
+  }
+  const type = DAY_TYPES[details.day_type as DayTypeKey];
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <span className="font-medium capitalize text-slate-800">
+        {format(parseISO(details.date), "EEE d MMM yyyy", { locale: es })}
+      </span>
+      {type && (
+        <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-bold ${type.soft}`}>{type.label}</span>
+      )}
+    </span>
+  );
 }
 
 export function ActivityLog({ entries }: { entries: LogEntry[] }) {
@@ -49,10 +66,11 @@ export function ActivityLog({ entries }: { entries: LogEntry[] }) {
         <table className="w-full text-sm">
           <thead className="sticky top-0 z-10">
             <tr className="border-b border-slate-200 bg-slate-50/80">
-              <th className="px-4 py-2.5 text-left font-bold text-slate-700">Fecha</th>
+              <th className="px-4 py-2.5 text-left font-bold text-slate-700">Cuándo</th>
               <th className="px-4 py-2.5 text-left font-bold text-slate-700">Acción</th>
               <th className="px-4 py-2.5 text-left font-bold text-slate-700">Quién</th>
               <th className="px-4 py-2.5 text-left font-bold text-slate-700">A quién</th>
+              <th className="px-4 py-2.5 text-left font-bold text-slate-700">Día</th>
               <th className="px-4 py-2.5 text-left font-bold text-slate-700">Detalles</th>
             </tr>
           </thead>
@@ -71,6 +89,9 @@ export function ActivityLog({ entries }: { entries: LogEntry[] }) {
                   </td>
                   <td className="px-4 py-2 font-medium text-slate-700">{entry.actor_name}</td>
                   <td className="px-4 py-2 text-slate-600">{entry.member_name}</td>
+                  <td className="whitespace-nowrap px-4 py-2 text-sm">
+                    <AffectedDay action={entry.action} details={entry.details} />
+                  </td>
                   <td className="px-4 py-2 text-xs text-slate-500">
                     {formatDetails(entry.action, entry.details)}
                   </td>

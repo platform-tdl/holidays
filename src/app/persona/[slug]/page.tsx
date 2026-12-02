@@ -5,6 +5,7 @@ import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { DAY_TYPES, DayTypeKey } from "@/lib/constants";
 import { DeleteEntryButton } from "./delete-button";
+import { isPastDay } from "@/lib/dates";
 import { ChangePasswordForm } from "@/components/forms/change-password-form";
 
 export default async function PersonaPage({
@@ -127,7 +128,9 @@ export default async function PersonaPage({
                     </td>
                     <td className="px-4 py-2.5 text-slate-500">{entry.note || "—"}</td>
                     <td className="px-4 py-2.5 text-right">
-                      <DeleteEntryButton entryId={entry.id} />
+                      {(currentMember?.is_admin || !isPastDay(entry.date)) && (
+                        <DeleteEntryButton entryId={entry.id} />
+                      )}
                     </td>
                   </tr>
                 );

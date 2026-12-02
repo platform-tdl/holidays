@@ -6,6 +6,7 @@ import { es } from "date-fns/locale";
 import { DayEntry } from "@/lib/types";
 import { DAY_TYPE_OPTIONS, DAY_TYPES, DayTypeKey } from "@/lib/constants";
 import { addDayEntryAction, addDayRangeAction, deleteDayEntryAction } from "@/app/actions";
+import { isPastDay } from "@/lib/dates";
 
 interface Props {
   memberId: string;
@@ -13,6 +14,7 @@ interface Props {
   date: string;
   existingEntry?: DayEntry;
   bankHolidayDates?: string[];
+  isAdmin?: boolean;
   onClose: () => void;
 }
 
@@ -23,7 +25,8 @@ function countWorkdays(start: string, end: string, holidays: Set<string>): numbe
     .length;
 }
 
-export function AddDayModal({ memberId, memberName, date, existingEntry, bankHolidayDates = [], onClose }: Props) {
+export function AddDayModal({ memberId, memberName, date, existingEntry, bankHolidayDates = [], isAdmin = false, onClose }: Props) {
+  const canDelete = isAdmin || !isPastDay(date);
   const [dayType, setDayType] = useState<DayTypeKey>(existingEntry?.day_type ?? "vacaciones");
   const [note, setNote] = useState(existingEntry?.note ?? "");
   const [endDate, setEndDate] = useState(date);
@@ -90,16 +93,21 @@ export function AddDayModal({ memberId, memberName, date, existingEntry, bankHol
               </p>
               {existingEntry.note && <p className="mt-2 text-sm text-slate-500">Nota: {existingEntry.note}</p>}
             </div>
+            {!canDelete && (
+              <p className="mt-4 text-sm text-slate-500">Este día ya ha pasado y no se puede eliminar.</p>
+            )}
             <div className="mt-5 flex gap-3">
-              <button
-                onClick={handleDelete}
-                disabled={isPending}
-                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 hover:shadow-md disabled:opacity-50"
-              >
-                {isPending ? "Borrando..." : "Eliminar"}
-              </button>
+              {canDelete && (
+                <button
+                  onClick={handleDelete}
+                  disabled={isPending}
+                  className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 hover:shadow-md disabled:opacity-50"
+                >
+                  {isPending ? "Borrando..." : "Eliminar"}
+                </button>
+              )}
               <button onClick={onClose} className="rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:shadow-sm">
-                Cancelar
+                {canDelete ? "Cancelar" : "Cerrar"}
               </button>
             </div>
           </div>

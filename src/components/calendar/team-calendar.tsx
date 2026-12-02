@@ -190,6 +190,7 @@ export function TeamCalendar({ members, entries, bankHolidays, allBankHolidayDat
           date={modal.date}
           existingEntry={modal.existingEntry}
           bankHolidayDates={allBankHolidayDates}
+          isAdmin={isAdmin}
           onClose={() => setModal(null)}
         />
       )}

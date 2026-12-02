@@ -39,3 +39,13 @@ export function toDateString(date: Date) {
 export function getDayName(date: Date) {
   return format(date, "EEE", { locale: es });
 }
+
+/** Fecha de hoy en Madrid como "yyyy-MM-dd" (independiente de la zona horaria del servidor). */
+export function todayString() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+}
+
+/** true si la fecha ("yyyy-MM-dd") es anterior a hoy. Hoy no cuenta como pasado. */
+export function isPastDay(dateStr: string) {
+  return dateStr < todayString();
+}
